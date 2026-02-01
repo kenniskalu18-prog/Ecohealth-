@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoHealth | Life at Risk</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #1a5f7a;
+            --secondary: #57cc99;
+            --accent: #ff9a3c;
+            --dark: #0a2e3d;
+            --light: #f8f9fa;
+            --gradient-1: linear-gradient(135deg, #1a5f7a, #57cc99);
+            --gradient-2: linear-gradient(135deg, #57cc99, #ff9a3c);
+            --gradient-3: linear-gradient(135deg, #0a2e3d, #1a5f7a);
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating Climate Icons */
+        .climate-icon {
+            position: fixed;
+            opacity: 0.05;
+            z-index: -1;
+            font-size: 6rem;
+            color: var(--primary);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, 20px) rotate(5deg); }
+            50% { transform: translate(0, 40px) rotate(0deg); }
+            75% { transform: translate(-20px, 20px) rotate(-5deg); }
+        }
+
+        .icon-1 { top: 15%; left: 5%; animation-delay: 0s; }
+        .icon-2 { top: 25%; right: 7%; animation-delay: 2s; animation-duration: 25s; }
+        .icon-3 { bottom: 20%; left: 8%; animation-delay: 4s; animation-duration: 22s; }
+        .icon-4 { bottom: 30%; right: 5%; animation-delay: 6s; animation-duration: 18s; }
+        .icon-5 { top: 60%; left: 3%; animation-delay: 8s; animation-duration: 30s; }
+        .icon-6 { top: 40%; right: 3%; animation-delay: 10s; animation-duration: 24s; }
+        .icon-7 { top: 10%; right: 15%; animation-delay: 3s; animation-duration: 28s; font-size: 4rem; }
+        .icon-8 { bottom: 15%; right: 20%; animation-delay: 7s; animation-duration: 20s; font-size: 5rem; }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: rgba(10, 46, 61, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--secondary);
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--secondary);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover {
+            color: var(--secondary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .mobile-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 8rem 0 5rem;
+            background: var(--gradient-1);
+            color: white;
+            text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+            margin-bottom: 4rem;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            opacity: 0.95;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 154, 60, 0.3);
+            border: 2px solid transparent;
+            cursor: pointer;
+            border: none;
+        }
+
+        .cta-button:hover {
+            background: #ff7b00;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 154, 60, 0.4);
+        }
+
+        /* Main Content Sections */
+        section {
+            padding: 4rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .section-title h2 {
+            font-size: 2.2rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+
+        .section-title h2:after {
+            content: '';
+            position: absolute;
+            width: 70px;
+            height: 4px;
+            background: var(--gradient-2);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .section-title p {
+            max-width: 700px;
+            margin: 1.5rem auto 0;
+            color: #666;
+            font-size: 1.05rem;
+        }
+
+        /* Two Extremes Section */
+        .two-extremes {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 3rem;
+        }
+
+        .extremes-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .extreme-card {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+
+        .extreme-card:hover {
+            transform: translateY(-8px);
+        }
+
+        .extreme-header {
+            padding: 1.8rem;
+            color: white;
+            text-align: center;
+        }
+
+        .north {
+            background: var(--gradient-1);
+        }
+
+        .atlantic {
+            background: var(--gradient-2);
+        }
+
+        .extreme-header i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .extreme-header h3 {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .extreme-content {
+            padding: 1.8rem;
+        }
+
+        .extreme-content p {
+            font-size: 1rem;
+            margin-bottom: 1.2rem;
+            color: #555;
+        }
+
+        .stat {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Visual Data Section */
+        .visual-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .data-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .data-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .data-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            height: 80px;
+            width: 80px;
+            line-height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            color: white;
+        }
+
+        .data-1 .data-icon {
+            background: var(--gradient-1);
+        }
+
+        .data-2 .data-icon {
+            background: var(--gradient-2);
+        }
+
+        .data-3 .data-icon {
+            background: var(--accent);
+        }
+
+        .data-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        /* Image Gallery */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .gallery-item {
+            height: 200px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px;
+            font-size: 0.9rem;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+
+        .gallery-item:hover .gallery-caption {
+            transform: translateY(0);
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin: 2rem 0;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 600px;
+        }
+
+        th {
+            background: var(--gradient-1);
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        /* Interactive Chat Section */
+        .chat-section {
+            background-color: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            margin: 3rem 0;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .chat-box {
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: #f9f9f9;
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 10px 15px;
+            border-radius: 15px;
+            max-width: 85%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user-message {
+            background: var(--gradient-1);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .bot-message {
+            background: #e9ecef;
+            color: #333;
+            border-bottom-left-radius: 5px;
+        }
+
+        .admin-message {
+            background: var(--accent);
+            color: white;
+            border-bottom-left-radius: 5px;
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Chat Input - Button below input */
+        .chat-input-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.3s;
+            resize: vertical;
+            min-height: 60px;
+            font-family: inherit;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 95, 122, 0.1);
+        }
+
+        .chat-send-button {
+            align-self: flex-end;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(255, 154, 60, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .chat-send-button:hover {
+            background: #ff7b00;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(255, 154, 60, 0.4);
+        }
+
+        .chat-send-button:active {
+            transform: translateY(0);
+        }
+
+        .chat-send-button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .chat-info {
+            text-align: center;
+            margin-top: 1rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* WhatsApp Section */
+        .whatsapp-section {
+            text-align: center;
+            background: var(--gradient-2);
+            color: white;
+            padding: 3rem 0;
+            border-radius: 12px;
+            margin: 3rem 0;
+        }
+
+        .whatsapp-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .whatsapp-icon {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            color: #25D366;
+        }
+
+        .whatsapp-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .whatsapp-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            color: #075E54;
+            padding: 10px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .whatsapp-link:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer-container {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .footer-col {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .footer-col h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--secondary);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .hero h2 {
+                font-size: 2rem;
+            }
+            
+            .section-title h2 {
+                font-size: 1.8rem;
+            }
+            
+            .container {
+                padding: 0 15px;
+            }
+            
+            .climate-icon {
+                font-size: 4rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgba(10, 46, 61, 0.98);
+                flex-direction: column;
+                padding: 1rem 0;
+                text-align: center;
+                backdrop-filter: blur(10px);
+            }
+
+            nav ul.active {
+                display: flex;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            .hero {
+                padding: 7rem 0 4rem;
+            }
+
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+            
+            .two-extremes {
+                padding: 1.5rem;
+            }
+            
+            .chat-section {
+                padding: 1.5rem;
+            }
+            
+            .climate-icon {
+                font-size: 3rem;
+            }
+            
+            .chat-send-button {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h2 {
+                font-size: 1.5rem;
+            }
+            
+            .section-title h2 {
+                font-size: 1.5rem;
+            }
+            
+            .extreme-card {
+                min-width: 100%;
+            }
+            
+            .whatsapp-link {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .climate-icon {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Climate Icons -->
+    <div class="climate-icon icon-1"><i class="fas fa-sun"></i></div>
+    <div class="climate-icon icon-2"><i class="fas fa-water"></i></div>
+    <div class="climate-icon icon-3"><i class="fas fa-wind"></i></div>
+    <div class="climate-icon icon-4"><i class="fas fa-tree"></i></div>
+    <div class="climate-icon icon-5"><i class="fas fa-temperature-high"></i></div>
+    <div class="climate-icon icon-6"><i class="fas fa-fish"></i></div>
+    <div class="climate-icon icon-7"><i class="fas fa-cloud-rain"></i></div>
+    <div class="climate-icon icon-8"><i class="fas fa-seedling"></i></div>
+
+    <!-- Header & Navigation -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-leaf"></i>
+                <h1>Eco<span>Health</span></h1>
+                <small>(Life at Risk)</small>
+            </div>
+            <div class="mobile-toggle" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </div>
+            <nav>
+                <ul id="navMenu">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#extremes">Two Extremes</a></li>
+                    <li><a href="#health">Health Impact</a></li>
+                    <li><a href="#biodiversity">Biodiversity</a></li>
+                    <li><a href="#food">Food Security</a></li>
+                    <li><a href="#engage">Join Conversation</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <h2>Climate Change Isn't Just About the Weather, It's About Our Lives</h2>
+            <p>Many see climate change as only affecting our environment, but through a lens of curiosity we see the truth: Climate Change is a crisis of life. It's a threat to our health, our food security, and our very survival as a biological community.</p>
+            <button class="cta-button" id="heroButton">Join the Conversation <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </section>
+
+    <!-- Two Extremes Section -->
+    <section id="extremes">
+        <div class="container">
+            <div class="section-title">
+                <h2>A Tale of Two Extremes</h2>
+                <p>Climate change creates opposing crises across Nigeria - from parched northern lands to turbulent Atlantic waters.</p>
+            </div>
+            
+            <div class="two-extremes">
+                <div class="extremes-container">
+                    <div class="extreme-card">
+                        <div class="extreme-header north">
+                            <i class="fas fa-sun"></i>
+                            <h3>The North: Parched Earth</h3>
+                        </div>
+                        <div class="extreme-content">
+                            <span class="stat">22% Less Food</span>
+                            <p>Erratic rainfall and prolonged dry spells lead to significant crop failure. When the rain stops, the hunger starts.</p>
+                            <p><strong>2025 Data:</strong> 22.5% yield loss in northern regions affecting maize, millet, and cowpea.</p>
+                            <p><strong>Human Toll:</strong> Millions face severe hunger with food-insecure Nigerians rising significantly.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="extreme-card">
+                        <div class="extreme-header atlantic">
+                            <i class="fas fa-water"></i>
+                            <h3>The Atlantic: Turbulent Waters</h3>
+                        </div>
+                        <div class="extreme-content">
+                            <span class="stat">35% Less Fish</span>
+                            <p>Flash floods change water chemistry, emptying fishermen's nets and destroying coastal livelihoods.</p>
+                            <p><strong>Salinity Disruption:</strong> Heavy erratic rains pour freshwater into Atlantic lagoons, killing sensitive young fish.</p>
+                            <p><strong>Livelihood Impact:</strong> Artisanal fishermen in wooden boats cannot reach migrating fish, destroying local economies.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visual Data Section -->
+    <section>
+        <div class="container">
+            <div class="visual-data">
+                <div class="data-card data-1">
+                    <div class="data-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h3>Crop Loss</h3>
+                    <p>22.5% yield loss in northern regions due to erratic rainfall and dry spells.</p>
+                </div>
+                
+                <div class="data-card data-2">
+                    <div class="data-icon">
+                        <i class="fas fa-fish"></i>
+                    </div>
+                    <h3>Fish Decline</h3>
+                    <p>35% decline in cultured fish production in 2025 due to environmental shocks.</p>
+                </div>
+                
+                <div class="data-card data-3">
+                    <div class="data-icon">
+                        <i class="fas fa-bug"></i>
+                    </div>
+                    <h3>Pest Devastation</h3>
+                    <p>Over 19,000 hectares of farmland devastated by pests in unstable weather patterns.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Image Gallery -->
+    <section>
+        <div class="container">
+            <div class="section-title">
+                <h2>Visualizing the Impact</h2>
+                <p>See how climate change affects different aspects of life in Nigeria</p>
+            </div>
+            
+            <div class="image-gallery">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Drought affected farmland">
+                    <div class="gallery-caption">Drought affected farmland in Northern Nigeria</div>
+                </div>
+                <div class="gallery-item">
+                    <!-- Updated flooding image -->
+                    <img src="https://i.ibb.co/7NVTsbLp/images-6.jpg" alt="Coastal flooding">
+                    <div class="gallery-caption">Coastal flooding in Lagos affecting communities</div>
+                </div>
+                <div class="gallery-item">
+                    <!-- Updated mangrove image -->
+                    <img src="https://i.ibb.co/wFKdPDnb/images-5.jpg" alt="Mangrove ecosystem">
+                    <div class="gallery-caption">Mangrove ecosystems under threat from development</div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1621451537084-482c73073a0f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Artisanal fishermen">
+                    <div class="gallery-caption">Artisanal fishermen facing declining catches</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Health Impact Section -->
+    <section id="health" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="section-title">
+                <h2>Health Impacts of Climate Change</h2>
+                <p>Floods and heatwaves don't just damage property - they trigger serious health crises.</p>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>The Trigger</th>
+                            <th>The "Life at Risk" Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Sewage Overflow</strong></td>
+                            <td>Floodwaters mix with soak-aways, spreading Cholera and Typhoid.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Stagnant Pools</strong></td>
+                            <td>Leftover water becomes breeding grounds for mosquitoes, leading to a surge in Malaria.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Displacement</strong></td>
+                            <td>People moving to crowded camps face higher risks of Tuberculosis and skin infections.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Heatwaves</strong></td>
+                            <td>High temperatures create ground-level ozone which damages human lungs and worsens asthma.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Biodiversity Section -->
+    <section id="biodiversity">
+        <div class="container">
+            <div class="section-title">
+                <h2>Biodiversity at Risk</h2>
+                <p>Mangroves are the "nurseries of the sea" - and they're disappearing fast.</p>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Affected Group</th>
+                            <th>The Economic Hit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Artisanal Fishermen</strong></td>
+                            <td>60% of commercial fish in the Gulf of Guinea breed in mangroves. No mangroves = No fish.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fish Smokers</strong></td>
+                            <td>Mangrove wood is the primary fuel for smoking fish. As it disappears, costs for women entrepreneurs skyrocket.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Coastal Residents</strong></td>
+                            <td>Mangroves are natural storm buffers. Without them, a single high tide can wipe out a family's home.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Food Security Section -->
+    <section id="food" style="background-color: #f8f9fa;">
+        <div class="container">
+            <div class="section-title">
+                <h2>Food Security Crisis</h2>
+                <p>Erratic rainfall isn't just a farming problem—it's a nutrition and survival crisis.</p>
+            </div>
+            
+            <div class="content">
+                <h3><i class="fas fa-seedling"></i> The "False Start" Phenomenon</h3>
+                <p>Farmers plant after the first rain, only for a 3-week dry spell to follow. This kills the young sprouts, forcing farmers to buy new seeds they cannot afford.</p>
+                
+                <h3><i class="fas fa-tint-slash"></i> Aquaculture Decline</h3>
+                <p>In the North-Central and North-East, there was a reported 35% decline in cultured fish production in 2025 due to environmental shocks and water stress.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Chat Section -->
+    <section id="engage">
+        <div class="container">
+            <div class="section-title">
+                <h2>Join the Conversation</h2>
+                <p>Share your ideas, experiences, and solutions for climate resilience. Your voice matters.</p>
+            </div>
+            
+            <div class="chat-section">
+                <div class="chat-container">
+                    <div class="chat-box" id="chatBox">
+                        <div class="chat-message bot-message">
+                            <strong>EcoHealth Bot:</strong> Welcome! How has climate change affected your community? Share your experiences or ideas for solutions.
+                        </div>
+                    </div>
+                    
+                    <!-- Button below input field -->
+                    <div class="chat-input-container">
+                        <textarea class="chat-input" id="chatInput" placeholder="Share your idea or experience about climate impacts..." rows="3"></textarea>
+                        <button class="chat-send-button" id="sendButton">
+                            <i class="fas fa-paper-plane"></i> Send Message
+                        </button>
+                    </div>
+                    
+                    <div class="chat-info">
+                        <i class="fas fa-info-circle"></i> Your comments are saved to our database and may receive responses from our team.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WhatsApp Section -->
+    <section class="whatsapp-section">
+        <div class="container whatsapp-container">
+            <i class="fab fa-whatsapp whatsapp-icon"></i>
+            <h2>Contact Us on WhatsApp</h2>
+            <p>Connect with our team directly for more information, reports, or collaboration opportunities.</p>
+            
+            <div class="whatsapp-links">
+                <a href="https://wa.me/qr/5XXPE2NTKQGSO1" target="_blank" class="whatsapp-link">
+                    <i class="fab fa-whatsapp"></i> Contact 1
+                </a>
+                <a href="https://wa.me/qr/JCK7PW4HWGJSK1" target="_blank" class="whatsapp-link">
+                    <i class="fab fa-whatsapp"></i> Contact 2
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-container">
+                <div class="footer-col">
+                    <h3>EcoHealth</h3>
+                    <p>Climate change isn't just about the weather—it's about our lives. We explore the impacts on human health, food security, and biodiversity, and work together to find solutions.</p>
+                    <div style="margin-top: 1.5rem;">
+                        <a href="#" class="social-link" data-platform="twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link" data-platform="facebook"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="social-link" data-platform="instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link" data-platform="linkedin"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#extremes">Two Extremes</a></li>
+                        <li><a href="#health">Health Impact</a></li>
+                        <li><a href="#biodiversity">Biodiversity</a></li>
+                        <li><a href="#food">Food Security</a></li>
+                        <li><a href="#engage">Join Conversation</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Key Facts</h3>
+                    <ul class="footer-links">
+                        <li><a href="#extremes">22% Less Food in North</a></li>
+                        <li><a href="#extremes">35% Less Fish in Atlantic</a></li>
+                        <li><a href="#health">Malaria Cases Rose 5-Fold</a></li>
+                        <li><a href="#biodiversity">60% of Fish Breed in Mangroves</a></li>
+                        <li><a href="#food">35% Aquaculture Decline</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 EcoHealth (Life at Risk). All rights reserved. | Climate change is a crisis of life - let's solve it together.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("EcoHealth Website Loaded");
+            
+            // Mobile menu toggle
+            const mobileToggle = document.getElementById('mobileToggle');
+            const navMenu = document.getElementById('navMenu');
+            
+            if (mobileToggle) {
+                mobileToggle.addEventListener('click', () => {
+                    navMenu.classList.toggle('active');
+                    mobileToggle.innerHTML = navMenu.classList.contains('active') 
+                        ? '<i class="fas fa-times"></i>' 
+                        : '<i class="fas fa-bars"></i>';
+                });
+            }
+            
+            // Close mobile menu when clicking a link
+            document.querySelectorAll('nav a').forEach(link => {
+                link.addEventListener('click', () => {
+                    navMenu.classList.remove('active');
+                    if (mobileToggle) mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
+                });
+            });
+            
+            // Hero button functionality
+            const heroButton = document.getElementById('heroButton');
+            if (heroButton) {
+                heroButton.addEventListener('click', function() {
+                    const engageSection = document.getElementById('engage');
+                    if (engageSection) {
+                        window.scrollTo({
+                            top: engageSection.offsetTop - 70,
+                            behavior: 'smooth'
+                        });
+                        // Focus on chat input after scrolling
+                        setTimeout(() => {
+                            const chatInput = document.getElementById('chatInput');
+                            if (chatInput) chatInput.focus();
+                        }, 800);
+                    }
+                });
+            }
+            
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('nav a').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if(targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if(targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 70,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+            
+            // Social media links
+            document.querySelectorAll('.social-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const platform = this.getAttribute('data-platform');
+                    alert(`Our ${platform.charAt(0).toUpperCase() + platform.slice(1)} page is coming soon!`);
+                });
+            });
+            
+            // Initialize chat system WITH SUPABASE
+            initializeChat();
+            
+            // Add hover effects to data cards
+            document.querySelectorAll('.data-card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Auto-resize textarea
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = (this.scrollHeight) + 'px';
+                });
+            }
+            
+            console.log("All systems initialized successfully!");
+        });
+        
+        // CHAT SYSTEM - UPDATED TO SYNC WITH ADMIN PANEL
+        function initializeChat() {
+            console.log("Initializing chat system with Supabase...");
+            
+            const chatBox = document.getElementById('chatBox');
+            const chatInput = document.getElementById('chatInput');
+            const sendButton = document.getElementById('sendButton');
+            
+            // Initialize Supabase WITH CORRECT PUBLISHABLE KEY
+            const supabaseUrl = 'https://pdyniwygfvmvoxziiiil.supabase.co';
+            const supabaseKey = 'sb_publishable_h0HLEYcJIk35yu8FSO64Xg_HCdxNr9R';
+            // Remove the prefix for Supabase JS
+            const cleanKey = supabaseKey.replace('sb_publishable_', '');
+            const supabase = window.supabase.createClient(supabaseUrl, cleanKey);
+            
+            console.log("Supabase initialized with URL:", supabaseUrl);
+            
+            // Bot responses
+            const botResponses = [
+                "Thank you for sharing your experience with climate change. Many communities are facing similar challenges.",
+                "That's an important observation. Climate adaptation requires community knowledge like yours.",
+                "Your perspective is valuable for understanding how climate change affects different regions.",
+                "Thank you for contributing to this important conversation. Every shared experience helps.",
+                "That's a valid concern. Community-based solutions often work best for climate resilience.",
+                "Your input helps us identify priority areas for climate intervention. Thank you!",
+                "Many people are experiencing similar issues. Would you be interested in connecting with others facing the same challenges?",
+                "Thank you for speaking up. Local knowledge is essential for effective climate action.",
+                "Your experience highlights why we need localized climate solutions.",
+                "We appreciate you sharing your story. Together, we can build more climate-resilient communities."
+            ];
+            
+            // Save message locally as fallback
+            function saveMessageLocally(message, isBot = false, isAdmin = false) {
+                try {
+                    const messages = JSON.parse(localStorage.getItem('ecohealth_chat') || '[]');
+                    messages.push({
+                        text: message,
+                        isBot: isBot,
+                        isAdmin: isAdmin,
+                        timestamp: new Date().toISOString()
+                    });
+                    localStorage.setItem('ecohealth_chat', JSON.stringify(messages));
+                } catch (e) {
+                    console.log("Could not save message locally");
+                }
+            }
+            
+            // Load local messages
+            function loadLocalMessages() {
+                try {
+                    const messages = JSON.parse(localStorage.getItem('ecohealth_chat') || '[]');
+                    messages.forEach(msg => {
+                        addMessageToChat(msg.text, msg.isBot, msg.isAdmin);
+                    });
+                } catch (e) {
+                    console.log("Could not load local messages");
+                }
+            }
+            
+            // Add message to chat display
+            function addMessageToChat(message, isBot = false, isAdmin = false) {
+                const messageDiv = document.createElement('div');
+                if (isAdmin) {
+                    messageDiv.className = 'chat-message admin-message';
+                } else {
+                    messageDiv.className = isBot ? 'chat-message bot-message' : 'chat-message user-message';
+                }
+                
+                const sender = isAdmin ? 'EcoHealth Admin' : (isBot ? 'EcoHealth Bot' : 'You');
+                const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                messageDiv.innerHTML = `<strong>${sender}:</strong> ${message} <small style="opacity:0.7; float:right;">${timestamp}</small>`;
+                chatBox.appendChild(messageDiv);
+                
+                // Scroll to bottom
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+            
+            // Save user message to Supabase - USING COMMENTS TABLE
+            async function saveMessageToSupabase(message) {
+                try {
+                    console.log("Saving message to Supabase...");
+                    
+                    // Using 'comments' table to match admin panel
+                    const { data, error } = await supabase
+                        .from('comments')
+                        .insert([
+                            {
+                                message: message,
+                                is_admin: false,
+                                user_region: 'Unknown'
+                            }
+                        ])
+                        .select();
+                    
+                    if (error) {
+                        console.error("Supabase insert error:", error);
+                        throw error;
+                    }
+                    
+                    console.log("Message saved to Supabase successfully:", data);
+                    return data[0].id;
+                } catch (error) {
+                    console.error("Error saving to Supabase:", error);
+                    // Fallback to localStorage
+                    saveMessageLocally(message, false, false);
+                    return null;
+                }
+            }
+            
+            // Check for admin replies from Supabase
+            async function checkForAdminReplies() {
+                try {
+                    console.log("Checking for admin replies...");
+                    
+                    // Get all admin replies (is_admin = true)
+                    const { data, error } = await supabase
+                        .from('comments')
+                        .select('*')
+                        .eq('is_admin', true)
+                        .order('created_at', { ascending: false });
+                    
+                    if (error) {
+                        console.error("Error fetching admin replies:", error);
+                        throw error;
+                    }
+                    
+                    console.log("Fetched admin replies:", data);
+                    
+                    // Check localStorage for which admin replies we've already shown
+                    const shownAdminReplies = JSON.parse(localStorage.getItem('shown_admin_replies') || '[]');
+                    
+                    // Show new admin replies
+                    if (data && data.length > 0) {
+                        data.forEach(reply => {
+                            if (!shownAdminReplies.includes(reply.id)) {
+                                addMessageToChat(reply.message, false, true);
+                                saveMessageLocally(reply.message, false, true);
+                                shownAdminReplies.push(reply.id);
+                                console.log("Displayed admin reply:", reply.message);
+                            }
+                        });
+                        
+                        localStorage.setItem('shown_admin_replies', JSON.stringify(shownAdminReplies));
+                    }
+                    
+                } catch (error) {
+                    console.error("Error checking for admin replies:", error);
+                }
+            }
+            
+            // Send message function
+            async function sendMessage() {
+                const message = chatInput.value.trim();
+                
+                if (!message) {
+                    chatInput.style.borderColor = '#ff6b6b';
+                    setTimeout(() => {
+                        chatInput.style.borderColor = '#ddd';
+                    }, 1000);
+                    return;
+                }
+                
+                console.log("Sending message:", message);
+                
+                chatInput.value = '';
+                chatInput.style.height = 'auto';
+                
+                sendButton.disabled = true;
+                sendButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+                
+                // Add user message immediately
+                addMessageToChat(message, false, false);
+                saveMessageLocally(message, false, false);
+                
+                // Save to Supabase (using comments table)
+                const messageId = await saveMessageToSupabase(message);
+                
+                // Bot response
+                setTimeout(async () => {
+                    const randomResponse = botResponses[Math.floor(Math.random() * botResponses.length)];
+                    addMessageToChat(randomResponse, true, false);
+                    saveMessageLocally(randomResponse, true, false);
+                    
+                    sendButton.disabled = false;
+                    sendButton.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+                    
+                    // Check for admin replies after a delay
+                    if (messageId) {
+                        console.log("Message saved with ID:", messageId);
+                        setTimeout(checkForAdminReplies, 2000);
+                    }
+                }, 1000);
+            }
+            
+            // Set up event listeners
+            if (sendButton && chatInput) {
+                console.log("Setting up chat event listeners...");
+                
+                // Click event
+                sendButton.addEventListener('click', function(e) {
+                    console.log("Send button clicked");
+                    sendMessage();
+                });
+                
+                // Enter key in textarea
+                chatInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        console.log("Enter key pressed");
+                        sendMessage();
+                    }
+                });
+                
+                // Load any existing messages
+                loadLocalMessages();
+                
+                // Check for admin replies on load
+                setTimeout(checkForAdminReplies, 2000);
+                
+                // Periodically check for new admin replies (every 10 seconds)
+                setInterval(checkForAdminReplies, 10000);
+                
+                console.log("Chat event listeners set up successfully");
+            } else {
+                console.error("Chat elements not found!");
+            }
+            
+            console.log("Chat system with Supabase initialized!");
+        }
+    </script>
+</body>
+</html>
